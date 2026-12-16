@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дашборд ССП — ООО «Финтрейд»</title>
+<style>
+:root{
+  --bg:#f6f9f8; --card:#ffffff; --line:#e2ebe8; --soft:#eef5f2; --soft2:#f3f7fb;
+  --ink:#1f2d2a; --muted:#5f6f6b; --brand:#2f8f6f; --brand2:#5fa8a5; --brandSoft:#dcefe7;
+  --green:#3fa66b; --greenSoft:#e3f4ea; --yellow:#d9a21b; --yellowSoft:#fdf3d9; --red:#d0574f; --redSoft:#fbe5e3;
+  --blue:#4c7fbf; --blueSoft:#e5eef9; --violet:#8a6fb8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Times New Roman",Times,serif;font-size:16px}
+button,input,select{font-family:"Times New Roman",Times,serif;font-size:15px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:42px;height:42px;border-radius:12px;background:var(--brandSoft);display:grid;place-items:center;color:var(--brand);font-weight:bold;font-size:20px}
+.logo h1{font-size:21px;margin:0}
+.logo p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.controls{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--brand);font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:9px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--brand2);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#277a5e;color:#fff}
+.btn.small{padding:4px 9px;font-size:14px}
+nav{display:flex;gap:4px;padding:10px 28px 0;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:10px 16px;cursor:pointer;font-size:16px;color:var(--muted);border-bottom:3px solid transparent}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:bold}
+main{padding:22px 28px 40px;max-width:1500px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.g-main{grid-template-columns:330px 1fr}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3,.g2,.g-main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 12px;font-size:18px}
+.card h3 small{font-weight:normal;color:var(--muted);font-size:14px}
+.muted{color:var(--muted)}
+.kpi .v{font-size:32px;font-weight:bold}
+.kpi .l{color:var(--muted);font-size:14px;margin-top:2px}
+.kpi .d{font-size:14px;margin-top:8px}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.s-g{background:var(--greenSoft);color:#2b7d4f}.s-y{background:var(--yellowSoft);color:#9a7008}.s-r{background:var(--redSoft);color:#a83a33}.s-n{background:#eef0f0;color:#6b7472}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.d-g{background:var(--green)}.d-y{background:var(--yellow)}.d-r{background:var(--red)}.d-n{background:#b8c0be}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--muted);font-weight:bold;background:var(--soft2);cursor:default;white-space:nowrap}
+th.sort{cursor:pointer}th.sort:hover{color:var(--brand)}
+tbody tr:hover{background:#fafcfb}
+tr.click{cursor:pointer}
+td.num{text-align:right;white-space:nowrap}
+input.fact{width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;text-align:right;background:#fffef6}
+input.fact:focus{outline:2px solid var(--brandSoft);border-color:var(--brand2)}
+.bar{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;border-radius:6px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input[type=text]{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* strategy map */
+.map{position:relative}
+.map .row{display:grid;grid-template-columns:150px 1fr;gap:12px;margin-bottom:26px;position:relative;z-index:2}
+.map .lab{border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;padding:8px;font-size:15px}
+.map .goals{display:flex;gap:12px;justify-content:space-around;border:1px dashed var(--line);border-radius:10px;padding:10px}
+.goal{flex:1;max-width:240px;background:#fff;position:relative;z-index:2;border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;transition:.15s;font-size:14px;min-height:62px}
+.goal:hover,.goal.hl{transform:translateY(-2px);box-shadow:0 4px 12px rgba(47,143,111,.18)}
+.goal b{display:block;font-size:15px}
+.goal.st-g{border-color:#9fd3b4}.goal.st-y{border-color:#efcf7a}.goal.st-r{border-color:#eba29c}
+.goal.dim{opacity:.45}
+svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* gauge */
+.gauge{display:flex;flex-direction:column;align-items:center}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(30,45,42,.28);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:24px;position:relative}
+.modal .x{position:absolute;right:16px;top:14px;border:0;background:var(--soft);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px}
+.pass{display:grid;grid-template-columns:200px 1fr;gap:0}
+.pass div{padding:7px 10px;border-bottom:1px solid var(--line)}
+.pass div:nth-child(odd){color:var(--muted);background:var(--soft2)}
+.toast{position:fixed;bottom:22px;right:22px;background:#fff;border:1px solid var(--brand2);color:var(--ink);padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.1);display:none;z-index:60}
+.toast.on{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--brandSoft);border-color:var(--brand2);color:var(--brand);font-weight:bold}
+.range{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;margin:10px 0}
+.range input{width:100%;accent-color:var(--brand)}
+.risk-grid{display:grid;grid-template-columns:90px repeat(3,1fr);grid-template-rows:repeat(3,92px) 30px;gap:6px}
+.rcell{border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.rdot{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--brand2);display:grid;place-items:center;cursor:pointer;font-weight:bold;font-size:14px}
+.rdot.on{background:var(--brand);color:#fff}
+.note{background:var(--blueSoft);border-radius:10px;padding:10px 14px;font-size:14px;color:#2d4f78}
+.list li{margin-bottom:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.legend span i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.empty{color:var(--muted);text-align:center;padding:20px}
+.done td{color:#8a9592;text-decoration:line-through}
+.tag{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--muted);margin-left:4px}
+@media print{header .controls,nav,.btn{display:none!important}.tab{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="mark">Ф</div>
+    <div>
+      <h1>Система сбалансированных показателей ООО «Финтрейд»</h1>
+      <p>Стратегия управления развитием персонала · 2027–2029 гг. · <span class="tag">демонстрационный макет: данные 2027 г. условные</span></p>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="muted">Период:</span>
+    <div class="seg" id="periodSeg">
+      <button data-q="0">I кв. 2027</button><button data-q="1">II кв.</button><button data-q="2">III кв.</button><button data-q="3" class="on">IV кв.</button>
+    </div>
+    <button class="btn" id="btnPlay" title="Показать динамику по кварталам">▶ Динамика</button>
+    <button class="btn" id="btnCsv">Экспорт CSV</button>
+    <button class="btn" id="btnPrint">Печать</button>
+    <button class="btn" id="btnReset">Сбросить данные</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-t="overview" class="on">Обзор</button>
+  <button data-t="indicators">Показатели</button>
+  <button data-t="cascade">Каскадирование</button>
+  <button data-t="dev">Компетенции и развитие</button>
+  <button data-t="monitor">Мониторинг отклонений</button>
+  <button data-t="eff">Эффективность и риски</button>
+</nav>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section class="tab on" id="t-overview">
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g-main" style="margin-top:16px">
+    <div class="card">
+      <h3>Интегральный индекс исполнения ССП</h3>
+      <div class="gauge" id="gauge"></div>
+      <div id="persp"></div>
+      <div class="note" style="margin-top:12px">Веса перспектив: финансовая 0,30 · клиентская 0,20 · процессы 0,20 · обучение и рост 0,30. Командная премия выплачивается при индексе ≥ 0,9.</div>
+    </div>
+    <div class="card">
+      <h3>Стратегическая карта <small>— нажмите на цель, чтобы открыть паспорт показателя; наведите, чтобы увидеть связи</small></h3>
+      <div class="map" id="map"></div>
+      <div class="legend" style="margin-top:6px">
+        <span><i style="background:var(--green)"></i>≥ 95 % плана</span>
+        <span><i style="background:var(--yellow)"></i>80–95 %</span>
+        <span><i style="background:var(--red)"></i>&lt; 80 %</span>
+        <span><i style="background:#c5ccca"></i>причинно-следственная связь</span>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Динамика интегрального индекса по кварталам 2027 г.</h3><div id="trendChart"></div></div>
+    <div class="card"><h3>Индексы перспектив, выбранный квартал</h3><div id="perspChart"></div></div>
+  </div>
+</section>
+
+<!-- ============ INDICATORS ============ -->
+<section class="tab" id="t-indicators">
+  <div class="card">
+    <h3>Система из 14 показателей <small>— факт можно изменить прямо в таблице: статусы и индексы пересчитаются</small></h3>
+    <div class="filters">
+      <div class="chips" id="pFilter"></div>
+      <select id="typeFilter"><option value="">Все типы</option><option value="О">Опережающие</option><option value="З">Запаздывающие</option></select>
+      <select id="stFilter"><option value="">Все статусы</option><option value="g">Зелёный</option><option value="y">Жёлтый</option><option value="r">Красный</option></select>
+      <input type="text" id="search" placeholder="Поиск по названию или владельцу">
+    </div>
+    <div style="overflow-x:auto">
+    <table id="indTable">
+      <thead><tr>
+        <th class="sort" data-s="code">Код</th><th class="sort" data-s="name">Показатель</th><th>Тип</th>
+        <th class="num">База 2026</th><th class="num">План кв.</th><th class="num">Факт</th>
+        <th class="sort" data-s="ach">Выполнение</th><th class="sort" data-s="st">Статус</th><th>Владелец</th><th>Цель 2028</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASCADE ============ -->
+<section class="tab" id="t-cascade">
+  <div class="card">
+    <h3>Уровень 2: карты целей направлений</h3>
+    <div class="chips" id="dirChips"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div id="dirTable"></div>
+      <div><div id="dirChart"></div><div class="note" id="dirNote" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Уровень 3: индивидуальная карта целей <small>— введите факт, чтобы рассчитать результативность и право на премию</small></h3>
+    <div class="filters">
+      <select id="empSel"></select>
+      <button class="btn small" id="empFill">Заполнить примером</button>
+      <button class="btn small" id="empClear">Очистить</button>
+    </div>
+    <div class="grid g2">
+      <div id="empTable"></div>
+      <div>
+        <div id="empScore"></div>
+        <div class="note" style="margin-top:10px">60 % веса индивидуальной карты — качество, развитие и передача опыта, 40 % — личные продажи. Результат ≥ 100 % — полная индивидуальная надбавка (с 2028 г.), 80–100 % — пропорционально, &lt; 80 % — без надбавки.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEVELOPMENT ============ -->
+<section class="tab" id="t-dev">
+  <div class="grid g2">
+    <div class="card"><h3>Индекс соответствия профилю по ролям, % <small>— порог готовности 80 %</small></h3>
+      <div class="seg" id="compSeg" style="margin-bottom:10px"><button data-v="base" class="on">2026 (факт)</button><button data-v="t27">2027 (цель)</button><button data-v="t28">2028 (цель)</button></div>
+      <div id="compChart"></div></div>
+    <div class="card"><h3>Зрелость интеграции ССП по блокам, балл</h3><div id="matChart"></div>
+      <div class="legend" style="margin-top:4px"><span><i style="background:#e7a6a1"></i>2026 факт</span><span><i style="background:#9cc6c4"></i>2027 прогноз</span><span><i style="background:var(--brand)"></i>2028 прогноз</span></div>
+      <div class="muted" style="font-size:14px;margin-top:6px">Интегральный индекс зрелости: 1,32 → 2,22 → 2,74; готовность к целевому состоянию: 47,1 → 79,3 → 97,9 %</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Модель компетенций специалиста по сделкам</h3>
+      <div class="chips" id="lvlChips" style="margin-bottom:10px"></div>
+      <div id="compModel"></div></div>
+    <div class="card"><h3>Веса целей «Обучение и рост» (метод анализа иерархий)</h3><div id="ahpChart"></div>
+      <div class="muted" style="font-size:14px">Отношение согласованности ОС = 0,019 &lt; 0,10 — суждения экспертов согласованы.</div></div>
+  </div>
+</section>
+
+<!-- ============ MONITOR ============ -->
+<section class="tab" id="t-monitor">
+  <div class="grid g3" id="monCounts"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Показатели вне «зелёной» зоны</h3><div id="alerts"></div></div>
+    <div class="card"><h3>Журнал корректирующих действий</h3>
+      <div class="filters">
+        <select id="actInd"></select>
+        <input type="text" id="actText" placeholder="Корректирующее действие" style="flex:1;min-width:200px">
+        <button class="btn primary small" id="actAdd">Добавить</button>
+      </div>
+      <div id="actLog"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Правила реагирования на отклонения</h3>
+    <table><thead><tr><th>Статус</th><th>Условие</th><th>Действия</th></tr></thead><tbody>
+      <tr><td><span class="pill s-g">Зелёный</span></td><td>≥ 95 % целевого значения (для обратных — не более 105 %)</td><td>Фиксация результата, признание достижений на общем собрании</td></tr>
+      <tr><td><span class="pill s-y">Жёлтый</span></td><td>80–95 % либо ухудшение два месяца подряд</td><td>Владелец за 10 дней готовит план корректирующих действий для HR-бизнес-партнёра</td></tr>
+      <tr><td><span class="pill s-r">Красный</span></td><td>&lt; 80 % либо «жёлтый» два квартала подряд</td><td>Рассмотрение на заседании СКП: корректировка инициатив, ресурсов или целевого значения</td></tr>
+      <tr><td><span class="pill s-n">Индекс</span></td><td>Интегральный индекс ниже 0,9</td><td>Командная премия за квартал не выплачивается; СКП утверждает план мер</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ EFFICIENCY ============ -->
+<section class="tab" id="t-eff">
+  <div class="grid g-main">
+    <div class="card">
+      <h3>Сценарный калькулятор</h3>
+      <div class="chips" id="scenChips" style="margin-bottom:6px"></div>
+      <div>Изменение эффекта, %</div><div class="range"><input type="range" id="rE" min="-60" max="40" step="1" value="0"><b id="vE">0</b></div>
+      <div>Изменение затрат, %</div><div class="range"><input type="range" id="rC" min="-20" max="60" step="5" value="0"><b id="vC">0</b></div>
+      <div>Ставка дисконтирования, %</div><div class="range"><input type="range" id="rR" min="10" max="35" step="1" value="20"><b id="vR">20</b></div>
+      <div class="note">Базовый расчёт: эффект 970 / 1 892 / 2 260 тыс. руб., затраты 1 099 / 870 / 921 тыс. руб. (2027–2029 гг.). Премирование по показателям ССП (150 / 300 / 320 тыс. руб.) меняется вместе с эффектом, так как премия выплачивается только при достижении показателей. Безубыточность — при снижении эффекта ≈ 47 %.</div>
+    </div>
+    <div>
+      <div class="grid g4" id="effKpis"></div>
+      <div class="card" style="margin-top:16px"><h3>Эффект, затраты и накопленный дисконтированный денежный поток, тыс. руб.</h3><div id="effChart"></div></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Карта рисков внедрения <small>— нажмите на номер риска</small></h3>
+      <div class="risk-grid" id="riskGrid"></div></div>
+    <div class="card"><h3>Описание риска</h3><div id="riskInfo" class="muted">Выберите риск на карте.</div></div>
+  </div>
+</section>
+</main>
+
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="x" id="modalX" aria-label="Закрыть">×</button><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================== DATA ==================
+const PERSP = {
+  F:{name:"Финансовая", w:0.30, color:"#4c7fbf", soft:"#e5eef9"},
+  K:{name:"Клиентская", w:0.20, color:"#8a6fb8", soft:"#efe9f8"},
+  P:{name:"Внутренние процессы", w:0.20, color:"#5fa8a5", soft:"#e2f2f1"},
+  O:{name:"Обучение и рост", w:0.30, color:"#2f8f6f", soft:"#dcefe7"}
+};
+// rev=true: lower is better. base null = not measured. facts: demo values for Q1..Q4 2027
+const IND0 = [
+ {code:"Ф1",p:"F",name:"Рентабельность продаж",unit:"%",type:"З",base:6.0,t27:8.0,t28:11.0,owner:"Генеральный директор",per:"квартал",goal:"Ф1",facts:[6.0,6.6,7.4,7.9],formula:"Прибыль от продаж / выручка × 100",src:"Бухгалтерская отчётность"},
+ {code:"Ф2",p:"F",name:"Вознаграждение по сделкам на одного специалиста",unit:"тыс. руб.",type:"З",base:2135,t27:2390,t28:2640,owner:"Генеральный директор",per:"квартал",goal:"Ф2",facts:[2150,2210,2300,2370],formula:"Комиссионное вознаграждение по сделкам (годовое выражение) / среднесписочная численность специалистов",src:"Журнал сделок"},
+ {code:"Ф3",p:"F",name:"Потери от текучести специалистов",unit:"тыс. руб.",type:"З",base:1420,t27:1180,t28:920,owner:"HR-бизнес-партнёр",per:"квартал",goal:"Ф3",rev:true,facts:[1400,1330,1210,1150],formula:"П = (В × t1 + В × k × t2) × m + З по каждому уволенному (годовое выражение)",src:"Кадровый учёт, журнал сделок"},
+ {code:"К1",p:"K",name:"Индекс лояльности клиентов NPS",unit:"п.",type:"З",base:null,t27:30,t28:40,owner:"Рук. направления «Жилая недвижимость»",per:"квартал",goal:"К1",facts:[24,27,29,31],formula:"Доля промоутеров − доля критиков по опросу клиентов после сделки",src:"Опрос клиентов"},
+ {code:"К2",p:"K",name:"Доля повторных и рекомендательных сделок",unit:"%",type:"З",base:23,t27:27,t28:32,owner:"Рук. направления «Коммерческая и загородная»",per:"квартал",goal:"К2",facts:[23.2,24.8,26.2,26.5],formula:"Сделки по повторным обращениям и рекомендациям / все сделки × 100",src:"CRM-таблица обращений"},
+ {code:"П1",p:"P",name:"Доля сделок без доработки документов",unit:"%",type:"О",base:73.3,t27:82,t28:88,owner:"Юрист",per:"месяц",goal:"П1",facts:[76,78.5,79,83],formula:"Сделки, принятые юристом с первого раза / все сделки × 100",src:"Реестр проверки юристом"},
+ {code:"П2",p:"P",name:"Срок выхода нового специалиста на первую сделку",unit:"дн.",type:"О",base:75,t27:55,t28:45,owner:"HR-бизнес-партнёр",per:"по факту",goal:"П2",rev:true,facts:[72,66,58,54],formula:"Среднее число дней от приёма до первой самостоятельной сделки",src:"Кадровый учёт, журнал сделок"},
+ {code:"П3",p:"P",name:"Конверсия обращений в сделки",unit:"%",type:"О",base:25,t27:28,t28:32,owner:"Руководители направлений",per:"месяц",goal:"П3",facts:[25.1,26,27.4,27.6],formula:"Закрытые сделки / зарегистрированные обращения × 100",src:"CRM-таблица обращений"},
+ {code:"О1",p:"O",name:"Готовность человеческого капитала стратегических групп",unit:"%",type:"О",base:50,t27:65,t28:80,owner:"HR-бизнес-партнёр",per:"полугодие",goal:"О1",facts:[50,58,58,66],formula:"Работники с индексом соответствия профилю ≥ 80 % / численность стратегических групп × 100",src:"Реестр оценки компетенций"},
+ {code:"О2",p:"O",name:"Коэффициент текучести персонала",unit:"%",type:"О",base:26.1,t27:20,t28:15,owner:"Генеральный директор",per:"квартал",goal:"О2",rev:true,facts:[25.8,24.0,21.2,19.6],formula:"Уволенные по собственному желанию и за нарушения / среднесписочная численность × 100 (скользящие 12 мес.)",src:"Кадровый учёт (1С)"},
+ {code:"О3.1",p:"O",name:"Индекс вовлечённости персонала",unit:"балл",type:"О",base:3.1,t27:3.5,t28:3.8,owner:"HR-бизнес-партнёр",per:"полугодие",goal:"О3",facts:[3.1,3.3,3.3,3.5],formula:"Средний балл анонимного опроса вовлечённости (шкала 1–5)",src:"Опрос персонала"},
+ {code:"О3.2",p:"O",name:"Доля работников, выполнивших ИПР не менее чем на 80 %",unit:"%",type:"О",base:0,t27:70,t28:85,owner:"Руководители направлений",per:"полугодие",goal:"О3",facts:[10,32,50,72],formula:"Работники с выполнением ИПР ≥ 80 % / работники с ИПР × 100",src:"Реестр ИПР"},
+ {code:"О4",p:"O",name:"Доля ключевых позиций с подготовленным преемником",unit:"%",type:"О",base:0,t27:33,t28:50,owner:"Генеральный директор",per:"полугодие",goal:"О4",facts:[0,17,17,33],formula:"Ключевые позиции с готовым преемником / ключевые позиции × 100",src:"Реестр кадрового резерва"},
+ {code:"О5",p:"O",name:"Доля показателей ССП, рассчитанных в установленный срок",unit:"%",type:"О",base:0,t27:90,t28:100,owner:"HR-бизнес-партнёр",per:"месяц",goal:"О5",facts:[15,40,70,95],formula:"Показатели, рассчитанные в срок / все показатели ССП × 100",src:"Дашборд ССП"}
+];
+const GOALS = [
+ {id:"Ф1",p:"F",name:"Рост рентабельности продаж"},{id:"Ф2",p:"F",name:"Рост выручки на одного специалиста"},{id:"Ф3",p:"F",name:"Снижение потерь от текучести"},
+ {id:"К1",p:"K",name:"Лояльность и удовлетворённость клиентов"},{id:"К2",p:"K",name:"Рост повторных и рекомендательных сделок"},
+ {id:"П1",p:"P",name:"Безошибочное сопровождение сделок"},{id:"П2",p:"P",name:"Быстрый выход новичков на результат"},{id:"П3",p:"P",name:"Рост конверсии обращений в сделки"},
+ {id:"О1",p:"O",name:"Компетенции ключевых ролей",w:0.401},{id:"О2",p:"O",name:"Удержание персонала",w:0.268},{id:"О3",p:"O",name:"Вовлечённость и культура развития",w:0.163},{id:"О4",p:"O",name:"Кадровый резерв и карьера",w:0.105},{id:"О5",p:"O",name:"HR-данные и дашборд",w:0.063}
+];
+// from -> to (cause -> effect)
+const LINKS = [["Ф2","Ф1"],["Ф3","Ф1"],["К1","Ф2"],["К2","Ф2"],["О2","Ф3"],["П1","К1"],["П2","К1"],["К1","К2"],["П3","К2"],["О1","П1"],["О2","П2"],["О3","П2"],["О1","П3"],["О4","О2"],["О5","О1"]];
+const DIRS = [
+ {id:"res",name:"Жилая недвижимость",inds:["Ф2","К1","К2","П1","П3","О1","О2"],k:[0.99,1.03,0.97,1.01,1.02,0.97,1.04],note:"Крупнейшее направление (7 специалистов): ключевые — вознаграждение на специалиста, конверсия и удержание."},
+ {id:"com",name:"Коммерческая и загородная недвижимость",inds:["Ф2","К2","П3","О1","О2"],k:[1.03,1.05,0.95,0.92,1.0],note:"Повторные сделки — главный канал; дефицит правовых знаний по земельным участкам."},
+ {id:"deal",name:"Сопровождение сделок",inds:["П1","П2","К1","О1","О3.2"],k:[1.02,0.98,1.0,1.08,0.95],note:"Ключевой показатель — П1 «безошибочность»: юристы и ипотечные консультанты."},
+ {id:"adm",name:"Администрирование",inds:["О5","П3","К1","О3.1"],k:[1.0,0.98,1.02,1.0],note:"Обеспечивает данные для ССП (О5) и первичную обработку обращений."}
+];
+const EMPS = [
+ {id:"e1",name:"Специалист по жилой недвижимости (ведущий)",ex:[2450,86,34,90,29]},
+ {id:"e2",name:"Специалист по жилой недвижимости",ex:[2280,80,31,85,27]},
+ {id:"e3",name:"Специалист по жилой недвижимости (новичок)",ex:[1650,70,22,60,22]},
+ {id:"e4",name:"Специалист по коммерческой и загородной недвижимости",ex:[2520,84,36,95,30]}
+];
+const EMP_GOALS = [
+ {name:"Вознаграждение по личным сделкам",unit:"тыс. руб.",w:40,t:2390,link:"Ф2",src:"Журнал сделок"},
+ {name:"Доля личных сделок без доработки документов",unit:"%",w:20,t:82,link:"П1",src:"Реестр проверки юристом"},
+ {name:"Оценка клиентов по завершённым сделкам (NPS)",unit:"п.",w:15,t:30,link:"К1",src:"Опрос клиентов"},
+ {name:"Выполнение индивидуального плана развития",unit:"%",w:15,t:80,link:"О3.2, О1",src:"Реестр ИПР"},
+ {name:"Конверсия личных обращений в сделки",unit:"%",w:10,t:28,link:"П3",src:"CRM-таблица"}
+];
+const ROLES = [
+ {name:"Специалист по жилой недвижимости",base:75,t27:82,t28:88},
+ {name:"Специалист по коммерческой и загородной",base:75,t27:81,t28:87},
+ {name:"Ипотечный консультант",base:82,t27:86,t28:90},
+ {name:"Юрист",base:88,t27:90,t28:92},
+ {name:"Генеральный директор",base:83,t27:86,t28:90}
+];
+const MAT = [["Стратегическая интеграция",1.4,2.4,3.0],["Управление компетенциями",1.2,2.2,2.8],["Процессная зрелость",1.6,2.4,3.0],["Цифровая инфраструктура",1.3,1.8,2.0],["HR-метрики",1.1,2.3,2.9]];
+const COMP = [
+ ["Знание рынка","Знает основные районы и сегменты, пользуется базами объектов","Самостоятельно оценивает объект и обосновывает цену клиенту","Анализирует динамику рынка, консультирует коллег по сложным объектам"],
+ ["Правовая грамотность","Знает перечень документов по типовой сделке","Проверяет комплект документов по чек-листу без ошибок; знает риски сделок с долевым участием и обременениями","Выявляет нетиповые правовые риски, участвует в разработке чек-листов"],
+ ["Переговоры и клиентский сервис","Ведёт первичную консультацию по сценарию","Ведёт переговоры сторон, работает с возражениями, сопровождает клиента до регистрации","Урегулирует конфликтные ситуации, обучает переговорам новичков"],
+ ["Цифровые инструменты","Размещает объекты на онлайн-площадках","Ведёт CRM-таблицу обращений, использует электронную регистрацию и сервисы банков","Анализирует эффективность каналов продвижения"],
+ ["Развитие и наставничество","Выполняет план адаптации","Выполняет ИПР, делится опытом","Наставляет новичков, вносит материалы в базу знаний"]
+];
+const RISKS = [
+ {n:1,name:"Снижение вовлечённости руководителя, возврат к единоличным решениям",p:2,i:3,m:"Утверждение стратегии участниками общества; годовой график заседаний СКП; публичность результатов обзоров."},
+ {n:2,name:"Формальное отношение к показателям, «подгонка» данных",p:2,i:3,m:"Поэтапная увязка с премией; проверка данных HR-бизнес-партнёром; сочетание количественных и качественных оценок."},
+ {n:3,name:"Перегрузка HR-бизнес-партнёра, работающего по совмещению",p:3,i:2,m:"Сопровождение консультантом в 2027 г.; автоматический расчёт в дашборде; перераспределение функций."},
+ {n:4,name:"Сопротивление персонала изменениям",p:2,i:2,m:"Коммуникационная кампания; участие сотрудников в обсуждении показателей; командная премия до индивидуальной."},
+ {n:5,name:"Ухудшение рыночной конъюнктуры",p:2,i:3,m:"Ежегодный пересмотр целевых финансовых значений; приоритет показателей удержания и качества."},
+ {n:6,name:"Уход обученных специалистов к конкурентам",p:2,i:2,m:"Карьерные траектории и резерв; соглашения об обучении с условием возмещения затрат."},
+ {n:7,name:"Нарушения при обработке персональных данных",p:1,i:3,m:"Согласия работников; разграничение доступа к реестрам; обезличенное обсуждение результатов."}
+];
+const EFF = {E:[970,1892,2260], C:[1099,870,921], PREM:[150,300,320]}; // премия меняется вместе с эффектом (табл. 3.15, 3.18)
+
+// ================== STATE ==================
+let IND = JSON.parse(JSON.stringify(IND0));
+let Q = 3;
+let actions = [
+ {ind:"О4",text:"Утвердить список ключевых позиций и кандидатов в резерв на заседании СКП",q:0,done:true},
+ {ind:"О3.2",text:"Провести встречи руководителей с работниками по выполнению ИПР",q:1,done:false}
+];
+let sortKey = "code", sortDir = 1, pFilter = "";
+let curDir = "res", curEmp = "e1", empFacts = {};
+let compView = "base", lvl = 1, curRisk = null;
+
+// ================== HELPERS ==================
+const $ = s => document.querySelector(s);
+const fmt = (v, d) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("ru-RU", {minimumFractionDigits:d??0, maximumFractionDigits:d??1});
+const dec = v => (Math.abs(v) >= 100 ? 0 : 1);
+function plan(ind, q){
+  const b = ind.base == null ? ind.t27 : ind.base;
+  if (ind.base == null) return ind.t27 - (3 - q) * 2; // ramp to target
+  return b + (ind.t27 - b) * (q + 1) / 4;
+}
+function ach(ind, q){
+  const f = ind.facts[q], pl = plan(ind, q);
+  if (f == null || isNaN(f)) return null;
+  if (ind.rev) return pl / f;
+  if (pl === 0) return f >= 0 ? 1 : 0;
+  return f / pl;
+}
+function status(a){ if (a == null) return "n"; if (a >= 0.95) return "g"; if (a >= 0.8) return "y"; return "r"; }
+const ST_NAME = {g:"Зелёный",y:"Жёлтый",r:"Красный",n:"Нет данных"};
+const ST_COL = {g:"#3fa66b",y:"#d9a21b",r:"#d0574f",n:"#b8c0be"};
+function perspIdx(p, q){
+  const a = IND.filter(i => i.p === p).map(i => ach(i, q)).filter(v => v != null).map(v => Math.min(v, 1.1));
+  return a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+}
+function integral(q){ return Object.keys(PERSP).reduce((s, p) => s + PERSP[p].w * perspIdx(p, q), 0); }
+function goalStatus(gid, q){
+  const a = IND.filter(i => i.goal === gid).map(i => ach(i, q)).filter(v => v != null);
+  if (!a.length) return "n";
+  return status(a.reduce((s, v) => s + v, 0) / a.length);
+}
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2400); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ================== SVG CHARTS ==================
+function barChart({labels, series, max, h = 260, unit = "", target = null, horizontal = false, d = 1, labelW = 210}){
+  const W = 640;
+  if (horizontal){
+    const rowH = Math.max(28, 18 * series.length + 14), H = labels.length * rowH + 30, plotW = W - labelW - 50;
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="font-family:'Times New Roman';font-size:15px">`;
+    if (target != null){ const x = labelW + plotW * target / max; s += `<line x1="${x}" y1="4" x2="${x}" y2="${H - 22}" stroke="#d0574f" stroke-dasharray="4 4"/><text x="${x}" y="${H - 6}" text-anchor="middle" fill="#a83a33">${fmt(target)}${unit}</text>`; }
+    labels.forEach((l, i) => {
+      const y0 = i * rowH + 6;
+      s += `<text x="${labelW - 8}" y="${y0 + rowH / 2}" text-anchor="end" dominant-baseline="middle" fill="#1f2d2a">${esc(l)}</text>`;
+      series.forEach((se, j) => {
+        const v = se.values[i], bw = plotW * v / max, bh = (rowH - 12) / series.length - 2, y = y0 + 2 + j * (bh + 2);
+        s += `<rect x="${labelW}" y="${y}" width="${Math.max(bw,1)}" height="${bh}" rx="3" fill="${se.color}"><title>${esc(se.name)}: ${fmt(v, d)}${unit}</title></rect>`;
+        s += `<text x="${labelW + bw + 5}" y="${y + bh / 2}" dominant-baseline="middle" fill="#5f6f6b">${fmt(v, d)}</text>`;
+      });
+    });
+    return s + "</svg>";
+  }
+  const H = h, padL = 40, padB = 34, plotH = H - padB - 18, plotW = W - padL - 10, gw = plotW / labels.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="font-family:'Times New Roman';font-size:15px">`;
+  for (let k = 0; k <= 4; k++){ const y = 10 + plotH - plotH * k / 4; s += `<line x1="${padL}" x2="${W - 10}" y1="${y}" y2="${y}" stroke="#eef3f1"/><text x="${padL - 6}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="#8a9592">${fmt(max * k / 4, max < 5 ? 1 : 0)}</text>`; }
+  if (target != null){ const y = 10 + plotH - plotH * target / max; s += `<line x1="${padL}" x2="${W - 10}" y1="${y}" y2="${y}" stroke="#d0574f" stroke-dasharray="5 4"/><text x="${W - 12}" y="${y - 5}" text-anchor="end" fill="#a83a33">порог ${fmt(target, target < 5 ? 2 : 0)}</text>`; }
+  labels.forEach((l, i) => {
+    const n = series.length, bw = Math.min(46, (gw - 20) / n);
+    series.forEach((se, j) => {
+      const v = se.values[i], bh = plotH * Math.max(v, 0) / max, x = padL + i * gw + (gw - n * bw) / 2 + j * bw, y = 10 + plotH - bh;
+      const col = se.colorFn ? se.colorFn(v, i) : se.color;
+      s += `<rect x="${x + 2}" y="${y}" width="${bw - 4}" height="${bh}" rx="4" fill="${col}"><title>${esc(se.name)} — ${esc(l)}: ${fmt(v, d)}${unit}</title></rect>`;
+      s += `<text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" fill="#1f2d2a">${fmt(v, d)}</text>`;
+    });
+    s += `<text x="${padL + i * gw + gw / 2}" y="${H - 12}" text-anchor="middle" fill="#5f6f6b">${esc(l)}</text>`;
+  });
+  return s + "</svg>";
+}
+function lineChart({labels, series, min, max, h = 240, target = null, d = 2}){
+  const W = 640, H = h, padL = 44, padB = 30, plotH = H - padB - 20, plotW = W - padL - 30;
+  const X = i => padL + plotW * (labels.length === 1 ? .5 : i / (labels.length - 1));
+  const Y = v => 12 + plotH - plotH * (v - min) / (max - min);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="font-family:'Times New Roman';font-size:15px">`;
+  for (let k = 0; k <= 4; k++){ const v = min + (max - min) * k / 4, y = Y(v); s += `<line x1="${padL}" x2="${W - 20}" y1="${y}" y2="${y}" stroke="#eef3f1"/><text x="${padL - 6}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="#8a9592">${fmt(v, max - min > 20 ? 0 : max - min > 2 ? 1 : 2)}</text>`; }
+  if (target != null){ const y = Y(target); s += `<line x1="${padL}" x2="${W - 20}" y1="${y}" y2="${y}" stroke="#d0574f" stroke-dasharray="5 4"/><text x="${W - 22}" y="${y - 6}" text-anchor="end" fill="#a83a33">порог премии ${fmt(target, 1)}</text>`; }
+  series.forEach(se => {
+    const pts = se.values.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);
+    s += `<polyline fill="none" stroke="${se.color}" stroke-width="3" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    se.values.forEach((v, i) => { if (v == null) return; const hl = se.hl === i;
+      s += `<circle cx="${X(i)}" cy="${Y(v)}" r="${hl ? 8 : 5}" fill="${hl ? se.color : "#fff"}" stroke="${se.color}" stroke-width="2.5"><title>${esc(labels[i])}: ${fmt(v, d)}</title></circle>`;
+      s += `<text x="${X(i)}" y="${Y(v) - 13}" text-anchor="middle" fill="#1f2d2a" font-weight="${hl ? "bold" : "normal"}">${fmt(v, d)}</text>`; });
+  });
+  labels.forEach((l, i) => s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" fill="#5f6f6b">${esc(l)}</text>`);
+  return s + "</svg>";
+}
+function gauge(v){
+  const r = 90, cx = 120, cy = 110, a0 = Math.PI, frac = Math.min(v / 1.1, 1), a = a0 - Math.PI * frac;
+  const arc = (from, to, col, w) => { const x1 = cx + r * Math.cos(from), y1 = cy - r * Math.sin(from), x2 = cx + r * Math.cos(to), y2 = cy - r * Math.sin(to); return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`; };
+  const ang = x => Math.PI - Math.PI * x / 1.1;
+  const col = v >= 0.9 ? "#3fa66b" : v >= 0.8 ? "#d9a21b" : "#d0574f";
+  let s = `<svg viewBox="0 0 240 150" width="260" style="font-family:'Times New Roman'">`;
+  s += arc(ang(0), ang(0.8), "#fbe5e3", 18) + arc(ang(0.8), ang(0.9), "#fdf3d9", 18) + arc(ang(0.9), ang(1.1), "#e3f4ea", 18);
+  s += arc(a0, a, col, 8);
+  const nx = cx + (r - 26) * Math.cos(a), ny = cy - (r - 26) * Math.sin(a);
+  s += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1f2d2a" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#1f2d2a"/>`;
+  s += `<text x="${cx}" y="${cy + 32}" text-anchor="middle" font-size="30" font-weight="bold" fill="${col}">${fmt(v, 2)}</text>`;
+  s += `<text x="${cx - r}" y="${cy + 20}" text-anchor="middle" font-size="12" fill="#8a9592">0</text><text x="${cx + r}" y="${cy + 20}" text-anchor="middle" font-size="12" fill="#8a9592">1,1</text>`;
+  return s + "</svg>";
+}
+
+// ================== RENDER: OVERVIEW ==================
+function renderOverview(){
+  const ii = integral(Q), iiPrev = Q > 0 ? integral(Q - 1) : null;
+  const sts = IND.map(i => status(ach(i, Q)));
+  const cnt = k => sts.filter(s => s === k).length;
+  const o2 = IND.find(i => i.code === "О2"), f1 = IND.find(i => i.code === "Ф1");
+  const k = [
+    {v:fmt(ii, 2), l:"интегральный индекс исполнения ССП", d: iiPrev == null ? "первый квартал внедрения" : `${ii >= iiPrev ? "▲" : "▼"} ${fmt(Math.abs(ii - iiPrev), 2)} к прошлому кварталу`, c: ii >= 0.9 ? "#2b7d4f" : "#a83a33"},
+    {v:`${cnt("g")} / ${cnt("y")} / ${cnt("r")}`, l:"показателей в зелёной / жёлтой / красной зоне", d:`всего 14 показателей`, c:"#1f2d2a"},
+    {v:fmt(f1.facts[Q], 1) + " %", l:"рентабельность продаж (Ф1)", d:`план квартала ${fmt(plan(f1, Q), 1)} %, база 2026 г. 6,0 %`, c:"#4c7fbf"},
+    {v:fmt(o2.facts[Q], 1) + " %", l:"текучесть персонала (О2)", d:`план квартала ${fmt(plan(o2, Q), 1)} %, база 2026 г. 26,1 %`, c:"#2f8f6f"}
+  ];
+  $("#kpis").innerHTML = k.map(x => `<div class="card kpi"><div class="v" style="color:${x.c}">${x.v}</div><div class="l">${x.l}</div><div class="d muted">${x.d}</div></div>`).join("");
+  $("#gauge").innerHTML = gauge(ii) + `<div style="margin:-4px 0 10px">${ii >= 0.9 ? '<span class="pill s-g">Командная премия выплачивается</span>' : '<span class="pill s-r">Ниже порога премии 0,9</span>'}</div>`;
+  $("#persp").innerHTML = Object.keys(PERSP).map(p => { const v = perspIdx(p, Q), st = status(v);
+    return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${PERSP[p].name} <span class="muted" style="font-size:13px">× ${fmt(PERSP[p].w, 2)}</span></span><b>${fmt(v, 2)}</b></div><div class="bar"><i style="width:${Math.min(v / 1.1, 1) * 100}%;background:${ST_COL[st]}"></i></div></div>`; }).join("");
+  renderMap();
+  const vals = [0, 1, 2, 3].map(q => q <= Q ? integral(q) : null);
+  $("#trendChart").innerHTML = lineChart({labels:["I кв.", "II кв.", "III кв.", "IV кв."], series:[{values:vals, color:"#2f8f6f", hl:Q}], min:0.7, max:1.1, target:0.9});
+  const ps = Object.keys(PERSP);
+  $("#perspChart").innerHTML = barChart({labels:ps.map(p => PERSP[p].name), series:[{name:"Индекс", values:ps.map(p => perspIdx(p, Q)), colorFn:(v, i) => PERSP[ps[i]].color}], max:1.2, target:0.95, d:2});
+}
+function renderMap(){
+  const m = $("#map");
+  m.innerHTML = `<svg class="links" id="linksSvg"></svg>` + ["F", "K", "P", "O"].map(p => `<div class="row"><div class="lab" style="background:${PERSP[p].soft};color:${PERSP[p].color}">${PERSP[p].name}</div><div class="goals">${GOALS.filter(g => g.p === p).map(g => { const st = goalStatus(g.id, Q);
+    return `<div class="goal st-${st}" data-g="${g.id}"><b><span class="dot d-${st}"></span>${g.id}</b>${g.name}${g.w ? ` <span class="muted">· ${fmt(g.w, 3)}</span>` : ""}</div>`; }).join("")}</div></div>`).join("");
+  requestAnimationFrame(drawLinks);
+  m.querySelectorAll(".goal").forEach(el => {
+    el.addEventListener("click", () => { const ind = IND.find(i => i.goal === el.dataset.g); if (ind) openPassport(ind.code); });
+    el.addEventListener("mouseenter", () => highlight(el.dataset.g));
+    el.addEventListener("mouseleave", () => highlight(null));
+  });
+}
+function drawLinks(hl){
+  const svg = $("#linksSvg"); if (!svg) return;
+  const box = $("#map").getBoundingClientRect();
+  if (!box.width) return;
+  const pos = {}; document.querySelectorAll("#map .goal").forEach(el => { const r = el.getBoundingClientRect(); pos[el.dataset.g] = {x:r.left - box.left + r.width / 2, top:r.top - box.top, bot:r.bottom - box.top}; });
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  let s = `<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b5bfbc"/></marker><marker id="arH" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f8f6f"/></marker></defs>`;
+  LINKS.forEach(([a, b]) => { const A = pos[a], B = pos[b]; if (!A || !B) return;
+    const on = hl && (a === hl || b === hl);
+    let y1 = A.top, y2 = B.bot;
+    if (Math.abs(A.top - B.top) < 5){ y1 = A.top + 2; y2 = B.top + 2; }
+    s += `<path d="M${A.x} ${y1} C${A.x} ${(y1 + y2) / 2} ${B.x} ${(y1 + y2) / 2} ${B.x} ${y2 + 3}" fill="none" stroke="${on ? "#2f8f6f" : "#a9b8b3"}" stroke-width="${on ? 2.5 : 1.4}" marker-end="url(#${on ? "arH" : "ar"})" opacity="${hl && !on ? .25 : 1}"/>`; });
+  svg.innerHTML = s;
+}
+function highlight(g){
+  const rel = new Set(g ? [g] : []); if (g) LINKS.forEach(([a, b]) => { if (a === g) rel.add(b); if (b === g) rel.add(a); });
+  document.querySelectorAll("#map .goal").forEach(el => { el.classList.toggle("dim", !!g && !rel.has(el.dataset.g)); el.classList.toggle("hl", el.dataset.g === g); });
+  drawLinks(g);
+}
+
+// ================== RENDER: INDICATORS ==================
+function renderIndicators(){
+  $("#pFilter").innerHTML = [["", "Все"], ...Object.keys(PERSP).map(p => [p, PERSP[p].name])].map(([k, n]) => `<button class="chip ${pFilter === k ? "on" : ""}" data-p="${k}">${n}</button>`).join("");
+  const tf = $("#typeFilter").value, sf = $("#stFilter").value, q = $("#search").value.trim().toLowerCase();
+  const order = {r:0, y:1, n:2, g:3};
+  let rows = IND.map(i => ({i, a:ach(i, Q), st:status(ach(i, Q))}))
+    .filter(r => (!pFilter || r.i.p === pFilter) && (!tf || r.i.type === tf) && (!sf || r.st === sf) && (!q || (r.i.name + r.i.owner + r.i.code).toLowerCase().includes(q)));
+  rows.sort((x, y) => { let a, b;
+    if (sortKey === "ach"){ a = x.a ?? -1; b = y.a ?? -1; } else if (sortKey === "st"){ a = order[x.st]; b = order[y.st]; } else if (sortKey === "name"){ return x.i.name.localeCompare(y.i.name) * sortDir; } else { a = IND.indexOf(x.i); b = IND.indexOf(y.i); }
+    return (a - b) * sortDir; });
+  $("#indTable tbody").innerHTML = rows.length ? rows.map(({i, a, st}) => `<tr class="click" data-c="${i.code}">
+    <td><b style="color:${PERSP[i.p].color}">${i.code}</b></td>
+    <td>${i.name}, ${i.unit}${i.rev ? ' <span class="tag">меньше — лучше</span>' : ""}</td>
+    <td>${i.type === "О" ? "опер." : "запазд."}</td>
+    <td class="num">${i.base == null ? "не изм." : fmt(i.base, dec(i.base))}</td>
+    <td class="num">${fmt(plan(i, Q), dec(plan(i, Q)))}</td>
+    <td class="num"><input class="fact" type="number" step="any" data-c="${i.code}" value="${i.facts[Q] ?? ""}"></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:${Math.min((a || 0) / 1.2, 1) * 100}%;background:${ST_COL[st]}"></i></div><span style="width:48px;text-align:right">${a == null ? "—" : fmt(a * 100, 0) + " %"}</span></div></td>
+    <td><span class="pill s-${st}">${ST_NAME[st]}</span></td>
+    <td class="muted" style="font-size:14px">${i.owner}, ${i.per}</td>
+    <td class="num">${fmt(i.t28, dec(i.t28))}</td></tr>`).join("") : `<tr><td colspan="10" class="empty">Нет показателей по выбранным фильтрам</td></tr>`;
+  document.querySelectorAll("#indTable th.sort").forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.s === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""));
+}
+
+// ================== PASSPORT MODAL ==================
+function openPassport(code){
+  const i = IND.find(x => x.code === code), st = status(ach(i, Q)), g = GOALS.find(x => x.id === i.goal);
+  const labels = ["База 2026", "I кв.", "II кв.", "III кв.", "IV кв."];
+  const facts = [i.base, ...i.facts.map((f, q) => q <= Q ? f : null)], plans = [i.base, ...[0, 1, 2, 3].map(q => plan(i, q))];
+  const all = [...facts, ...plans, i.t28].filter(v => v != null);
+  let mn = Math.min(...all), mx = Math.max(...all); const pad = (mx - mn) * 0.25 || 1; mn = Math.max(0, mn - pad); mx = mx + pad;
+  const causes = LINKS.filter(l => l[1] === i.goal).map(l => l[0]), effects = LINKS.filter(l => l[0] === i.goal).map(l => l[1]);
+  $("#modalBody").innerHTML = `<h2 style="margin:0 40px 4px 0">${i.code}. ${i.name}</h2>
+   <div style="margin-bottom:14px"><span class="pill s-${st}">${ST_NAME[st]}</span> <span class="muted">· ${PERSP[i.p].name} перспектива · цель «${g.name}»</span></div>
+   <div class="grid g2"><div class="pass">
+     <div>Единица</div><div>${i.unit}</div><div>Тип</div><div>${i.type === "О" ? "опережающий" : "запаздывающий"}${i.rev ? " (меньше — лучше)" : ""}</div>
+     <div>Формула</div><div>${i.formula}</div><div>Источник данных</div><div>${i.src}</div>
+     <div>Владелец</div><div>${i.owner}</div><div>Периодичность</div><div>${i.per}</div>
+     <div>База 2026 / цель 2027 / 2028</div><div>${i.base == null ? "не изм." : fmt(i.base, dec(i.base))} / ${fmt(i.t27, dec(i.t27))} / ${fmt(i.t28, dec(i.t28))}</div>
+     <div>Связи на карте</div><div>${causes.length ? "зависит от: " + causes.join(", ") : "базовая цель"}${effects.length ? "<br>влияет на: " + effects.join(", ") : ""}</div>
+   </div>
+   <div>${lineChart({labels, series:[{values:plans, color:"#b5c7c2"}, {values:facts, color:PERSP[i.p].color, hl:Q + 1}], min:mn, max:mx, h:260, d:dec(mx) })}
+   <div class="legend"><span><i style="background:#b5c7c2"></i>план</span><span><i style="background:${PERSP[i.p].color}"></i>факт</span></div></div></div>
+   <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="mAct">Добавить корректирующее действие</button><button class="btn" id="mGo">Открыть в таблице показателей</button></div>`;
+  $("#modalBg").classList.add("on");
+  $("#mAct").onclick = () => { closeModal(); switchTab("monitor"); $("#actInd").value = i.code; $("#actText").focus(); };
+  $("#mGo").onclick = () => { closeModal(); pFilter = i.p; switchTab("indicators"); };
+}
+function closeModal(){ $("#modalBg").classList.remove("on"); }
+
+// ================== CASCADE ==================
+function renderCascade(){
+  $("#dirChips").innerHTML = DIRS.map(d => `<button class="chip ${d.id === curDir ? "on" : ""}" data-d="${d.id}">${d.name}</button>`).join("");
+  const d = DIRS.find(x => x.id === curDir);
+  const rows = d.inds.map((c, k) => { const i = IND.find(x => x.code === c), pl = plan(i, Q), f = i.facts[Q] == null ? null : +(i.facts[Q] * d.k[k]).toFixed(dec(i.facts[Q]) ? 1 : 0);
+    const a = f == null ? null : (i.rev ? pl / f : (pl ? f / pl : 1)); return {i, pl, f, a, st:status(a)}; });
+  $("#dirTable").innerHTML = `<table><thead><tr><th>Код</th><th>Показатель</th><th class="num">План</th><th class="num">Факт</th><th>Статус</th></tr></thead><tbody>${rows.map(r => `<tr class="click" data-c="${r.i.code}"><td><b style="color:${PERSP[r.i.p].color}">${r.i.code}</b></td><td>${r.i.name}</td><td class="num">${fmt(r.pl, dec(r.pl))}</td><td class="num">${fmt(r.f, dec(r.pl))}</td><td><span class="pill s-${r.st}">${ST_NAME[r.st]}</span></td></tr>`).join("")}</tbody></table>`;
+  $("#dirChart").innerHTML = barChart({labels:rows.map(r => r.i.code), series:[{name:"Выполнение, %", values:rows.map(r => (r.a || 0) * 100), colorFn:(v) => ST_COL[status(v / 100)]}], max:130, target:95, d:0, unit:" %", h:230});
+  const idx = rows.reduce((s, r) => s + Math.min(r.a || 0, 1.1), 0) / rows.length;
+  $("#dirNote").innerHTML = `<b>Индекс направления: ${fmt(idx, 2)}</b> · ${d.note}`;
+  $("#empSel").innerHTML = EMPS.map(e => `<option value="${e.id}" ${e.id === curEmp ? "selected" : ""}>${e.name}</option>`).join("");
+  renderEmp();
+}
+function renderEmp(){
+  const f = empFacts[curEmp] || (empFacts[curEmp] = EMPS.find(e => e.id === curEmp).ex.slice());
+  $("#empTable").innerHTML = `<table><thead><tr><th>Цель</th><th class="num">Вес</th><th class="num">Цель</th><th class="num">Факт</th><th class="num">Вып.</th></tr></thead><tbody>${EMP_GOALS.map((g, k) => { const a = f[k] === "" || f[k] == null ? null : f[k] / g.t;
+     return `<tr><td>${g.name}, ${g.unit}<br><span class="muted" style="font-size:13px">связь с ССП: ${g.link} · ${g.src}</span></td><td class="num">${g.w} %</td><td class="num">${fmt(g.t)}</td><td class="num"><input class="fact emp" type="number" step="any" data-k="${k}" value="${f[k] ?? ""}"></td><td class="num"><span class="pill s-${status(a)}">${a == null ? "—" : fmt(a * 100, 0) + " %"}</span></td></tr>`; }).join("")}</tbody></table>`;
+  let score = 0, filled = 0;
+  EMP_GOALS.forEach((g, k) => { if (f[k] !== "" && f[k] != null && !isNaN(f[k])){ score += g.w * Math.min(f[k] / g.t, 1.2); filled++; } });
+  const bonus = score >= 100 ? "Полная индивидуальная надбавка" : score >= 80 ? `Надбавка пропорционально: ${fmt(score, 0)} %` : "Надбавка не начисляется";
+  const st = status(score / 100);
+  $("#empScore").innerHTML = filled ? `<div class="card" style="background:var(--soft2);border:0"><div class="kpi"><div class="v" style="color:${ST_COL[st]}">${fmt(score, 1)} %</div><div class="l">взвешенная результативность (вклад цели ограничен 120 %)</div><div class="d"><span class="pill s-${st}">${bonus}</span></div></div></div>` +
+    barChart({labels:EMP_GOALS.map((g, k) => ["Продажи", "Документы", "Клиенты", "ИПР", "Конверсия"][k]), series:[{name:"Вклад в результат, п.п.", values:EMP_GOALS.map((g, k) => f[k] === "" || f[k] == null ? 0 : g.w * Math.min(f[k] / g.t, 1.2)), colorFn:(v, k) => k === 0 ? "#4c7fbf" : "#2f8f6f"}], max:50, d:1, h:210}) +
+    `<div class="legend"><span><i style="background:#4c7fbf"></i>личные продажи (40 %)</span><span><i style="background:#2f8f6f"></i>качество, развитие, передача опыта (60 %)</span></div>`
+    : `<div class="empty">Введите фактические значения целей</div>`;
+}
+
+// ================== DEVELOPMENT ==================
+function renderDev(){
+  const lab = {base:"2026 (факт)", t27:"2027 (цель)", t28:"2028 (цель)"};
+  $("#compChart").innerHTML = barChart({labels:ROLES.map(r => r.name), series:[{name:lab[compView], values:ROLES.map(r => r[compView]), color:"#5fa8a5"}], max:100, target:80, horizontal:true, d:0, unit:" %", labelW:250});
+  $("#matChart").innerHTML = barChart({labels:MAT.map(m => m[0]), series:[{name:"2026", values:MAT.map(m => m[1]), color:"#e7a6a1"}, {name:"2027", values:MAT.map(m => m[2]), color:"#9cc6c4"}, {name:"2028", values:MAT.map(m => m[3]), color:"#2f8f6f"}], max:3.5, horizontal:true, d:1, labelW:190});
+  const lv = ["Стажёр (уровень 2)", "Специалист (уровень 3–4)", "Ведущий специалист (уровень 4–5)"];
+  $("#lvlChips").innerHTML = lv.map((l, k) => `<button class="chip ${k === lvl ? "on" : ""}" data-l="${k}">${l}</button>`).join("");
+  $("#compModel").innerHTML = `<table><tbody>${COMP.map(c => `<tr><td style="width:36%"><b>${c[0]}</b></td><td>${c[lvl + 1]}</td></tr>`).join("")}</tbody></table>`;
+  const og = GOALS.filter(g => g.w);
+  $("#ahpChart").innerHTML = barChart({labels:og.map(g => g.id + " " + g.name), series:[{name:"Вес", values:og.map(g => g.w), color:"#2f8f6f"}], max:0.5, horizontal:true, d:3, labelW:260});
+}
+
+// ================== MONITOR ==================
+function renderMonitor(){
+  const rows = IND.map(i => ({i, a:ach(i, Q), st:status(ach(i, Q))}));
+  const prevRed = c => Q > 0 && status(ach(IND.find(x => x.code === c), Q - 1)) === "y";
+  const cnt = k => rows.filter(r => r.st === k).length;
+  $("#monCounts").innerHTML = [["g", "в зелёной зоне", "фиксация результата"], ["y", "в жёлтой зоне", "план мер владельца за 10 дней"], ["r", "в красной зоне", "рассмотрение на заседании СКП"]].map(([k, l, d]) => `<div class="card kpi"><div class="v" style="color:${ST_COL[k]}">${cnt(k)}</div><div class="l">${l}</div><div class="d muted">${d}</div></div>`).join("");
+  const bad = rows.filter(r => r.st === "y" || r.st === "r").sort((a, b) => (a.a || 0) - (b.a || 0));
+  $("#alerts").innerHTML = bad.length ? `<table><thead><tr><th>Показатель</th><th class="num">Вып.</th><th>Действие по регламенту</th><th></th></tr></thead><tbody>${bad.map(r => `<tr><td><span class="dot d-${r.st}"></span><b>${r.i.code}</b> ${r.i.name}<br><span class="muted" style="font-size:13px">владелец: ${r.i.owner}</span></td><td class="num">${fmt((r.a || 0) * 100, 0)} %</td><td style="font-size:14px">${r.st === "r" ? "Вынести на заседание СКП" : prevRed(r.i.code) ? "Жёлтый два квартала подряд → СКП" : "План корректирующих действий за 10 дней"}</td><td><button class="btn small" data-add="${r.i.code}">+ мера</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">Все показатели в зелёной зоне — отклонений нет</div>`;
+  $("#actInd").innerHTML = IND.map(i => `<option value="${i.code}">${i.code} — ${i.name}</option>`).join("");
+  const qn = ["I", "II", "III", "IV"];
+  $("#actLog").innerHTML = actions.length ? `<table><thead><tr><th></th><th>Показатель</th><th>Действие</th><th>Квартал</th><th></th></tr></thead><tbody>${actions.map((a, k) => `<tr class="${a.done ? "done" : ""}"><td><input type="checkbox" data-done="${k}" ${a.done ? "checked" : ""} title="Отметить выполненным"></td><td><b>${a.ind}</b></td><td>${esc(a.text)}</td><td>${qn[a.q]} кв.</td><td><button class="btn small" data-del="${k}" title="Удалить">×</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">Журнал пуст</div>`;
+}
+
+// ================== EFFICIENCY ==================
+const SCEN = [["base", "Базовый", 0, 0], ["e30", "Эффект −30 %", -30, 0], ["e50", "Эффект −50 %", -50, 0], ["c20", "Затраты +20 %", 0, 20], ["pess", "Эффект −30 % и затраты +20 %", -30, 20]];
+function renderEff(){
+  const e = +$("#rE").value, c = +$("#rC").value, r = +$("#rR").value / 100;
+  $("#vE").textContent = (e > 0 ? "+" : "") + e; $("#vC").textContent = (c > 0 ? "+" : "") + c; $("#vR").textContent = r * 100;
+  $("#scenChips").innerHTML = SCEN.map(s => `<button class="chip ${s[2] === e && s[3] === c && r === 0.2 ? "on" : ""}" data-sc="${s[0]}">${s[1]}</button>`).join("");
+  const E = EFF.E.map(v => v * (1 + e / 100)), C = EFF.C.map((v, t) => (v - EFF.PREM[t]) * (1 + c / 100) + EFF.PREM[t] * (1 + e / 100));
+  let pvE = 0, pvC = 0, cum = 0, cums = [], pay = null;
+  for (let t = 0; t < 3; t++){ const k = Math.pow(1 + r, t + 1), de = E[t] / k, dc = C[t] / k; pvE += de; pvC += dc; const prev = cum; cum += de - dc; cums.push(cum);
+    if (pay == null && prev < 0 && cum >= 0) pay = t * 12 + (-prev) / (de - dc) * 12; if (pay == null && t === 0 && cum >= 0) pay = 12 * (dc / de); }
+  const npv = pvE - pvC, pi = pvE / pvC, roi = npv / pvC * 100;
+  const col = npv >= 0 ? "#2b7d4f" : "#a83a33";
+  $("#effKpis").innerHTML = [[fmt(npv, 0), "NPV, тыс. руб.", col], [fmt(pi, 2), "индекс доходности PI", pi >= 1 ? "#2b7d4f" : "#a83a33"], [fmt(roi, 1) + " %", "ROI", col], [pay == null ? "> 36" : "≈ " + fmt(pay, 0), "срок окупаемости, мес.", "#4c7fbf"]]
+    .map(([v, l, cc]) => `<div class="card kpi"><div class="v" style="color:${cc};font-size:28px">${v}</div><div class="l">${l}</div></div>`).join("");
+  const yrs = ["2027", "2028", "2029"], mx = Math.max(...E, ...C) * 1.2;
+  const lo = Math.floor((Math.min(0, ...cums) * 1.3 - 100) / 100) * 100, hi = Math.ceil((Math.max(0, ...cums) * 1.2 + 100) / 100) * 100;
+  let s = `<div class="grid g2"><div>${barChart({labels:yrs, series:[{name:"Эффект", values:E, color:"#7cc39a"}, {name:"Затраты", values:C, color:"#e7a6a1"}], max:mx, d:0, h:300})}</div><div>${lineChart({labels:yrs.map(y => "конец " + y), series:[{values:cums, color:"#4c7fbf", hl:2}], min:lo, max:hi, h:300, d:0})}</div></div>`;
+  $("#effChart").innerHTML = s + `<div class="legend"><span><i style="background:#7cc39a"></i>эффект</span><span><i style="background:#e7a6a1"></i>затраты</span><span><i style="background:#4c7fbf"></i>накопленный дисконтированный поток</span></div>`;
+}
+function renderRisks(){
+  const lv = ["Низкая", "Средняя", "Высокая"], iv = ["Среднее", "Высокое"];
+  // grid rows: impact Высокое(3), Среднее(2), Низкое(1); cols: prob 1..3
+  const imp = [3, 2, 1], impName = {3:"Высокое", 2:"Среднее", 1:"Низкое"};
+  const bg = (p, i) => { const s = p * i; return s >= 6 ? "#fbe5e3" : s >= 4 ? "#fdf3d9" : "#e3f4ea"; };
+  let h = "";
+  imp.forEach(i => { h += `<div class="muted" style="display:flex;align-items:center;font-size:14px">${impName[i]}</div>`;
+    [1, 2, 3].forEach(p => { h += `<div class="rcell" style="background:${bg(p, i)}">${RISKS.filter(r => r.p === p && r.i === i).map(r => `<div class="rdot ${curRisk === r.n ? "on" : ""}" data-r="${r.n}" title="${esc(r.name)}">${r.n}</div>`).join("")}</div>`; }); });
+  h += `<div></div>` + lv.map(l => `<div class="muted" style="text-align:center;font-size:14px">${l}</div>`).join("");
+  $("#riskGrid").innerHTML = h;
+  $("#riskGrid").insertAdjacentHTML("afterend", "");
+  if (curRisk){ const r = RISKS.find(x => x.n === curRisk);
+    $("#riskInfo").innerHTML = `<h3 style="margin-top:0">Риск ${r.n}. ${r.name}</h3><p><span class="pill s-n">Вероятность: ${lv[r.p - 1]}</span> <span class="pill ${r.i === 3 ? "s-r" : "s-y"}">Влияние: ${impName[r.i]}</span></p><p><b>Меры предупреждения и реагирования:</b> ${r.m}</p>`; }
+  else $("#riskInfo").innerHTML = `<span class="muted">Выберите риск на карте. По вертикали — влияние, по горизонтали — вероятность.</span><ol class="list" style="margin-top:10px">${RISKS.map(r => `<li>${r.name}</li>`).join("")}</ol>`;
+}
+
+// ================== GLOBAL ==================
+let curTab = "overview";
+function switchTab(t){
+  curTab = t;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  renderAll();
+}
+function renderAll(){
+  document.querySelectorAll("#periodSeg button").forEach(b => b.classList.toggle("on", +b.dataset.q === Q));
+  renderOverview(); renderIndicators(); renderCascade(); renderDev(); renderMonitor(); renderEff(); renderRisks();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, tr.click, .rdot, input[type=checkbox]");
+  if (!t) { if (e.target === $("#modalBg")) closeModal(); return; }
+  if (t.closest("#tabs")) return switchTab(t.dataset.t);
+  if (t.closest("#periodSeg")){ Q = +t.dataset.q; renderAll(); return; }
+  if (t.dataset.p !== undefined && t.closest("#pFilter")){ pFilter = t.dataset.p; renderIndicators(); return; }
+  if (t.dataset.d){ curDir = t.dataset.d; renderCascade(); return; }
+  if (t.dataset.l !== undefined && t.closest("#lvlChips")){ lvl = +t.dataset.l; renderDev(); return; }
+  if (t.closest("#compSeg")){ compView = t.dataset.v; document.querySelectorAll("#compSeg button").forEach(b => b.classList.toggle("on", b === t)); renderDev(); return; }
+  if (t.dataset.sc){ const s = SCEN.find(x => x[0] === t.dataset.sc); $("#rE").value = s[2]; $("#rC").value = s[3]; $("#rR").value = 20; renderEff(); return; }
+  if (t.dataset.r){ curRisk = +t.dataset.r === curRisk ? null : +t.dataset.r; renderRisks(); return; }
+  if (t.dataset.add){ $("#actInd").value = t.dataset.add; $("#actText").focus(); return; }
+  if (t.dataset.del !== undefined && t.closest("#actLog")){ actions.splice(+t.dataset.del, 1); renderMonitor(); toast("Действие удалено"); return; }
+  if (t.dataset.done !== undefined){ actions[+t.dataset.done].done = t.checked; renderMonitor(); return; }
+  if (t.matches("tr.click") && !e.target.closest("input")){ openPassport(t.dataset.c); return; }
+});
+document.querySelectorAll("#indTable th.sort").forEach(th => th.addEventListener("click", () => { if (sortKey === th.dataset.s) sortDir = -sortDir; else { sortKey = th.dataset.s; sortDir = 1; } renderIndicators(); }));
+["#typeFilter", "#stFilter"].forEach(s => $(s).addEventListener("change", renderIndicators));
+$("#search").addEventListener("input", renderIndicators);
+document.addEventListener("change", e => {
+  if (e.target.matches("input.fact[data-c]")){ const i = IND.find(x => x.code === e.target.dataset.c); const v = e.target.value === "" ? null : +e.target.value; i.facts[Q] = v; renderAll(); toast(`Факт ${i.code} обновлён: показатели и индексы пересчитаны`); }
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("input.emp")){ const f = empFacts[curEmp]; f[+e.target.dataset.k] = e.target.value === "" ? "" : +e.target.value;
+    const pos = e.target.dataset.k; renderEmp(); const el = document.querySelector(`input.emp[data-k="${pos}"]`); if (el){ el.focus(); const v = el.value; el.value = ""; el.value = v; } }
+});
+$("#empSel").addEventListener("change", e => { curEmp = e.target.value; renderEmp(); });
+$("#empFill").addEventListener("click", () => { empFacts[curEmp] = EMPS.find(e => e.id === curEmp).ex.slice(); renderEmp(); toast("Карта заполнена примером"); });
+$("#empClear").addEventListener("click", () => { empFacts[curEmp] = ["", "", "", "", ""]; renderEmp(); });
+["#rE", "#rC", "#rR"].forEach(s => $(s).addEventListener("input", renderEff));
+$("#actAdd").addEventListener("click", () => { const txt = $("#actText").value.trim(); if (!txt){ toast("Введите текст действия"); $("#actText").focus(); return; }
+  actions.unshift({ind:$("#actInd").value, text:txt, q:Q, done:false}); $("#actText").value = ""; renderMonitor(); toast("Действие добавлено в журнал"); });
+$("#actText").addEventListener("keydown", e => { if (e.key === "Enter") $("#actAdd").click(); });
+$("#modalX").addEventListener("click", closeModal);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+$("#btnPrint").addEventListener("click", () => window.print());
+$("#btnReset").addEventListener("click", () => { IND = JSON.parse(JSON.stringify(IND0)); empFacts = {}; Q = 3; renderAll(); toast("Демонстрационные данные восстановлены"); });
+$("#btnCsv").addEventListener("click", () => {
+  const head = ["Код", "Показатель", "Единица", "Тип", "База 2026", "План квартала", "Факт", "Выполнение, %", "Статус", "Владелец", "Цель 2027", "Цель 2028"];
+  const rows = IND.map(i => { const a = ach(i, Q); return [i.code, i.name, i.unit, i.type, i.base ?? "", +plan(i, Q).toFixed(2), i.facts[Q] ?? "", a == null ? "" : +(a * 100).toFixed(1), ST_NAME[status(a)], i.owner, i.t27, i.t28]; });
+  const csv = "﻿" + [head, ...rows].map(r => r.map(v => `"${(typeof v === "number" ? String(v).replace(".", ",") : String(v)).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"})); a.download = `ССП_Финтрейд_${["I", "II", "III", "IV"][Q]}_кв_2027.csv`; a.click(); toast("Файл CSV сформирован");
+});
+let playH = null;
+$("#btnPlay").addEventListener("click", () => {
+  if (playH){ clearInterval(playH); playH = null; $("#btnPlay").textContent = "▶ Динамика"; return; }
+  Q = 0; renderAll(); $("#btnPlay").textContent = "■ Стоп";
+  playH = setInterval(() => { if (Q >= 3){ clearInterval(playH); playH = null; $("#btnPlay").textContent = "▶ Динамика"; return; } Q++; renderAll(); }, 1600);
+});
+window.addEventListener("resize", () => drawLinks());
+renderAll();
+</script>
+</body>
+</html>
